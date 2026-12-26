@@ -22,7 +22,8 @@
 
   color: var(--ink);
   font: 500 17px/1.85 var(--sans);
-  overflow-x: clip;
+  overflow-x: hidden;
+  max-width: 100%;
   background-color: var(--paper);
   background-image: var(--grain);
   min-height: 100vh;
@@ -303,8 +304,8 @@
   .rouba-home .hero { grid-template-columns: minmax(0, 1fr) 128px; grid-template-areas: "ask emb" "ttl ttl" "txt txt"; column-gap: 10px; padding-top: 30px; overflow: clip; }
   .rouba-home .ask { font-size: 1.25rem; gap: 10px; }
   .rouba-home .ask::after { width: 44px; }
-  .rouba-home .emblem { width: 128px; max-width: 100%; overflow: clip; border-radius: 50%; }
-  .rouba-home .rings { width: 108%; left: -4%; top: -4%; }
+  .rouba-home .emblem { width: 128px; max-width: 100%; overflow: hidden; border-radius: 50%; }
+  .rouba-home .rings { width: 100%; left: 0; top: 0; }
   .rouba-home .hero h1 { font-size: clamp(2.85rem, 13.5vw, 4.8rem); line-height: 1.25; margin-block: 4px 10px; white-space: nowrap; }
   .rouba-home .lede { font-size: 1.08rem; line-height: 1.85; margin-top: 8px; text-wrap: pretty; }
   .rouba-home .triad { margin-top: 28px; padding-block: 14px; }
@@ -365,8 +366,9 @@
   .rouba-home .meta a { display: table; }
 
   /* Mobile Drawer: keep poster compact so metadata + CTAs sit on screen */
-  .rouba-home .rh-drawer .art.poster { max-height: 290px; padding: 14px; }
-  .rouba-home .rh-drawer .art.poster img { max-height: 262px; }
+  .rouba-home .rh-drawer { width: 100vw; max-width: 100%; }
+  .rouba-home .rh-drawer .art.poster { max-height: 220px; padding: 10px; }
+  .rouba-home .rh-drawer .art.poster img { max-height: 200px; }
   .rouba-home .rh-drawer .x { top: 14px; left: 14px; width: 40px; height: 40px; box-shadow: 0 4px 16px rgba(46, 36, 30, 0.22); }
   .rouba-home .dbody { padding: 18px 20px 28px; }
   .rouba-home .dbody h2 { font-size: 1.4rem; }

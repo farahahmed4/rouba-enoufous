@@ -254,9 +254,9 @@ function ProceduralArt({ type }: { type: NonNullable<ActivityItem["art"]> }) {
           return (
             <circle
               key={i}
-              cx={320 + Math.cos(a) * r}
-              cy={172 + Math.sin(a) * r * 0.82}
-              r={1.6 + i * 0.1}
+              cx={Number((320 + Math.cos(a) * r).toFixed(2))}
+              cy={Number((172 + Math.sin(a) * r * 0.82).toFixed(2))}
+              r={Number((1.6 + i * 0.1).toFixed(2))}
               fill="currentColor"
               stroke="none"
             />
@@ -277,7 +277,7 @@ function ProceduralArt({ type }: { type: NonNullable<ActivityItem["art"]> }) {
             <path key={i} d={`M420 96 ${240 + i * 45} 300`} stroke="#C79A56" strokeWidth="1.2" opacity=".75" />
           ))}
           <path d="M420 170 378 300h84Z" fill="#E9CA8B" stroke="none" />
-          <path d="M420 96V66M-300 300H940M-300 312H940" strokeWidth="1.6" />
+          <path d="M420 96V66M0 300H640M0 312H640" strokeWidth="1.6" />
         </g>
       </svg>
     );
@@ -394,8 +394,10 @@ export default function Home() {
       const y = window.scrollY;
       const m = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProg(m > 0 ? Math.min(1, y / m) : 0);
-      if (ringsRef.current && !calm.matches && y < window.innerHeight * 1.4) {
+      if (ringsRef.current && !calm.matches && window.innerWidth > 860 && y < window.innerHeight * 1.4) {
         ringsRef.current.style.transform = `translateY(${y * 0.13}px)`;
+      } else if (ringsRef.current && window.innerWidth <= 860) {
+        ringsRef.current.style.transform = "";
       }
     };
     const handler = () => {
