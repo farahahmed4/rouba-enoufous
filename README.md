@@ -39,10 +39,18 @@ For major changes, please open an issue first to discuss what you would like to 
 
 ## 🛠️ Tech Stack / التقنيات المستخدمة
 
--   **Framework:** Next.js
+-   **Framework:** Next.js 15 (App Router)
 -   **Language:** TypeScript
 -   **Database:** Supabase
--   **Styling:** Tailwind CSS
+-   **Styling:** Custom CSS (Cairo & Amiri Arabic typography)
+
+## 🙏 Credits / شكر وتقدير
+
+### English
+Originally created and initiated by **[@bessmasarri](https://github.com/bessmasarri)** — based on [bessmasarri/rouba-web-site](https://github.com/bessmasarri/rouba-web-site). This repository features the updated Arabic RTL homepage design, official Quanta & Faculty of Sciences assets, HD Qscience Issue 01 spread, and real Instagram announcement posters.
+
+### العربية
+تم إطلاق المشروع وبناء نسخته الأولى بواسطة **[@bessmasarri](https://github.com/bessmasarri)** — مبني على مستودع [bessmasarri/rouba-web-site](https://github.com/bessmasarri/rouba-web-site). يتضمن هذا المستودع التصميم المحدّث للصفحة الرئيسية، الشعارات الرسمية لنادي كوانتا وكلية العلوم، صفحات مجلة **Qscience** بدقة عالية، وبوسترات الإعلانات الحقيقية من إنستغرام.
 
 ## 🚀 Getting Started / كيفية البدء
 
