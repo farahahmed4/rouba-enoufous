@@ -602,7 +602,7 @@ export default function Home() {
                           <div className="art-announce-dim" aria-hidden="true" />
                           <span className="art-badge">إعلان الفعالية</span>
                           <div className="art-announce" aria-hidden="true">
-                            <small>{i.when || i.place || "@rouba.enoufous"}</small>
+                            <small>{i.when || i.place || <bdi dir="ltr">@rouba.enoufous</bdi>}</small>
                             <strong>{i.n}</strong>
                           </div>
                         </>
@@ -637,13 +637,15 @@ export default function Home() {
                     style={{ "--n": n } as CSSProperties}
                     onClick={() => setOpenItem(i)}
                   >
-                    {i.img ? <img className="thumb" src={i.img} alt={i.n} /> : <span />}
-                    <span className="day">{i.day}</span>
+                    {i.img ? <img className="thumb" src={i.img} alt={i.n} /> : <span className="thumb-empty" aria-hidden="true" />}
+                    <span className="meta-row">
+                      <span className="day">{i.day}</span>
+                      {i.h && <span className="h">{i.h}</span>}
+                    </span>
                     <span className="c">
                       <span className="t">{i.n}</span>
                       <span className="w">مع {i.by}</span>
                     </span>
-                    <span className="h">{i.h || ""}</span>
                     <svg className="arr" width="26" height="14" aria-hidden="true">
                       <use href="#arrow" />
                     </svg>
@@ -804,7 +806,7 @@ export default function Home() {
                     type={openItem.art || (openItem.t[0] === 1 ? "near" : openItem.t.includes(4) ? "lace" : "gate")}
                   />
                   <div className="art-announce-dim" aria-hidden="true" />
-                  <span className="art-badge">بطاقة إعلان · @rouba.enoufous</span>
+                  <span className="art-badge">بطاقة إعلان · <bdi dir="ltr">@rouba.enoufous</bdi></span>
                   <div className="art-announce" aria-hidden="true">
                     <small>{openItem.day && openItem.h ? `${openItem.day} · ${openItem.h}` : openItem.when || "نادي كوانتا العلمي · جامعة الجزائر 1"}</small>
                     <strong>{fullTitle(openItem)}</strong>
