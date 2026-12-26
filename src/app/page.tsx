@@ -6,6 +6,7 @@ import "./rouba-home.css";
 
 const IG = "https://www.instagram.com/rouba.enoufous/";
 const TG = "https://t.me/roubaenoufous";
+const VOLUNTEER_FORM = "https://forms.gle/FAndyaTdgAkBmjUo7";
 const ASK = "يُعلَن عبر حسابات رُبى النفوس";
 
 interface Track {
@@ -705,9 +706,15 @@ export default function Home() {
           <div className="wrap">
             <div className="tx rv">
               <h2>أبواب التطوع مفتوحة!</h2>
-              <p>إن كان في وقتكِ متّسعٌ لعملٍ ينفع، فلكِ بيننا مكان. راسلينا وأخبرينا بما تحبّين المشاركة فيه.</p>
-              <a className="btn b-olive" href={TG} target="_blank" rel="noopener noreferrer">
-                راسلينا على تيليغرام{" "}
+              <p>
+                إن كان في وقتكِ متّسعٌ لعملٍ ينفع، فلكِ بيننا مكان. باب الميدان مفتوح لكل من يجد في نفسه بذرة عطاء ورغبةً صادقة في خدمة دينه وأمّته.
+                <br />
+                <small style={{ opacity: 0.88 }}>
+                  ملاحظة: العمل داخل المسار غير مختلط، ولكلٌّ من الجنسين مساحة عمله الخاصة.
+                </small>
+              </p>
+              <a className="btn b-olive" href={VOLUNTEER_FORM} target="_blank" rel="noopener noreferrer">
+                سجّلي في استمارة التطوع{" "}
                 <svg width="26" height="14" aria-hidden="true">
                   <use href="#arrow" />
                 </svg>
@@ -845,8 +852,8 @@ export default function Home() {
                 </div>
               </dl>
               <div className="cta">
-                <a className="btn b-mar" href={openItem.vol ? TG : IG} target="_blank" rel="noopener noreferrer">
-                  {openItem.vol ? "شاركي متطوّعةً" : "سجّلي عبر إنستغرام"}
+                <a className="btn b-mar" href={openItem.vol ? VOLUNTEER_FORM : IG} target="_blank" rel="noopener noreferrer">
+                  {openItem.vol ? "استمارة التطوع" : "سجّلي عبر إنستغرام"}
                 </a>
                 <a className="btn b-line" href={openItem.vol ? IG : TG} target="_blank" rel="noopener noreferrer">
                   {openItem.vol ? "تابعي على إنستغرام" : "اسألي على تيليغرام"}
