@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>غير متصل بالإنترنت · رُبى النفوس</title>
+  <meta name="theme-color" content="#5B1115" />
+  <style>
+    :root {
+      --paper: #F4ECDC;
+      --surface: #FBF6EC;
+      --maroon: #5B1115;
+      --gold: #C79A56;
+      --ink: #2E241E;
+      --ink-2: #5C4B3F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      max-width: 440px;
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid rgba(199, 154, 86, 0.55);
+      border-radius: 20px;
+      padding: 40px 28px;
+      box-shadow: 0 24px 50px -24px rgba(67, 11, 15, 0.25);
+    }
+    img {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2px solid var(--maroon);
+      background: #fff;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      color: var(--maroon);
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+    p {
+      color: var(--ink-2);
+      line-height: 1.85;
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+    }
+    .rule {
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+      margin: 0 auto 20px;
+    }
+    button {
+      background: var(--maroon);
+      color: var(--paper);
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="/logo.png" alt="شعار رُبى النفوس" />
+    <h1>انقطع الاتصال بالإنترنت</h1>
+    <div class="rule"></div>
+    <p>يبدو أنكِ غير متصلة حاليًّا. تحقّقي من اتصالكِ ثم أعيدي المحاولة للعودة إلى موقع رُبى النفوس.</p>
+    <button type="button" onclick="window.location.reload()">إعادة المحاولة</button>
+  </main>
+</body>
+</html>
