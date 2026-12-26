@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Edit2, Trash2, Home, Layout, X, ArrowRight } from "lucide-react";
+import type { Session } from "@supabase/supabase-js";
+import { Plus, Edit2, Trash2, Home, Layout, X, ArrowRight, LogOut, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 interface ProgramRecord {
@@ -28,6 +29,13 @@ interface MajlisRecord {
 }
 
 export default function AdminDashboard() {
+    const [session, setSession] = useState<Session | null>(null);
+    const [authChecking, setAuthChecking] = useState(true);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [authError, setAuthError] = useState('');
+    const [signingIn, setSigningIn] = useState(false);
+
     const [programs, setPrograms] = useState<ProgramRecord[]>([]);
     const [majalis, setMajalis] = useState<MajlisRecord[]>([]);
     const [loading, setLoading] = useState(true);
@@ -42,8 +50,36 @@ export default function AdminDashboard() {
     const [currentMajlis, setCurrentMajlis] = useState<MajlisRecord>({ title: '', description: '', professor: '', professor_info: '', session_date: '', registration_url: '', image_url: '' });
 
     useEffect(() => {
-        fetchPrograms();
+        supabase.auth.getSession().then(({ data }) => {
+            setSession(data.session);
+            setAuthChecking(false);
+            if (data.session) fetchPrograms();
+        });
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+            setSession(nextSession);
+            if (nextSession) fetchPrograms();
+        });
+        return () => listener.subscription.unsubscribe();
     }, []);
+
+    async function handleLogin(e: React.FormEvent) {
+        e.preventDefault();
+        setAuthError('');
+        setSigningIn(true);
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        setSigningIn(false);
+        if (error) {
+            setAuthError('بيانات الدخول غير صحيحة. تأكدي من البريد الإلكتروني وكلمة المرور.');
+        }
+    }
+
+    async function handleLogout() {
+        await supabase.auth.signOut();
+        setPrograms([]);
+        setMajalis([]);
+        setSelectedProgram(null);
+        setActiveView('programs');
+    }
 
     async function uploadImage(file: File) {
         try {
@@ -178,13 +214,82 @@ export default function AdminDashboard() {
         setMajalis([]);
     };
 
+    if (authChecking) {
+        return (
+            <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#F4ECDC", color: "#5B1115", fontWeight: "bold" }}>
+                جاري التحقق من الجلسة...
+            </main>
+        );
+    }
+
+    if (!session) {
+        return (
+            <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px", backgroundColor: "#F4ECDC" }}>
+                <form
+                    onSubmit={handleLogin}
+                    className="glass-card"
+                    style={{ width: "100%", maxWidth: "420px", background: "#FBF6EC", border: "1px solid rgba(199, 154, 86, 0.45)", padding: "36px 28px", display: "flex", flexDirection: "column", gap: "16px" }}
+                >
+                    <div style={{ textAlign: "center", marginBottom: "6px" }}>
+                        <div style={{ width: "52px", height: "52px", borderRadius: "50%", background: "#5B1115", color: "#E9CA8B", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: "12px" }}>
+                            <Lock size={22} />
+                        </div>
+                        <h1 style={{ fontSize: "1.6rem", color: "#5B1115", marginBottom: "4px" }}>دخول لوحة التحكم</h1>
+                        <p style={{ fontSize: "0.9rem", color: "#5C4B3F" }}>رُبى النفوس · مخصّصة للمشرفات فقط</p>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                        <label htmlFor="admin-email" style={{ fontWeight: "bold", color: "#2E241E", fontSize: "0.9rem" }}>البريد الإلكتروني</label>
+                        <input
+                            id="admin-email"
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="admin@example.com"
+                            dir="ltr"
+                            style={{ padding: "11px 12px", border: "1px solid rgba(125,90,32,0.34)", borderRadius: "8px", background: "#fff", fontFamily: "inherit" }}
+                        />
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                        <label htmlFor="admin-password" style={{ fontWeight: "bold", color: "#2E241E", fontSize: "0.9rem" }}>كلمة المرور</label>
+                        <input
+                            id="admin-password"
+                            type="password"
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            dir="ltr"
+                            style={{ padding: "11px 12px", border: "1px solid rgba(125,90,32,0.34)", borderRadius: "8px", background: "#fff", fontFamily: "inherit" }}
+                        />
+                    </div>
+
+                    {authError && (
+                        <div style={{ background: "rgba(91,17,21,0.08)", color: "#5B1115", padding: "10px 12px", borderRadius: "8px", fontSize: "0.86rem", fontWeight: "bold" }}>
+                            {authError}
+                        </div>
+                    )}
+
+                    <button type="submit" className="premium-btn" disabled={signingIn} style={{ marginTop: "6px", width: "100%", backgroundColor: "#5B1115", opacity: signingIn ? 0.65 : 1 }}>
+                        {signingIn ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
+                    </button>
+
+                    <Link href="/" style={{ textAlign: "center", fontSize: "0.88rem", color: "#7D5A20", fontWeight: "bold", marginTop: "4px" }}>
+                        العودة للرئيسية
+                    </Link>
+                </form>
+            </main>
+        );
+    }
+
     return (
-        <main className="container" style={{ padding: "40px 0" }}>
-            <nav style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "40px" }}>
-                <h1 style={{ fontSize: "2rem", color: "var(--primary-maroon)" }}>
-                    {activeView === 'programs' ? 'لوحة التحكم - إدارة البرامج 🕌' : `إدارة مجالس: ${selectedProgram?.title} 🌱`}
+        <main className="container" style={{ padding: "40px 20px" }}>
+            <nav style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "40px" }}>
+                <h1 style={{ fontSize: "1.8rem", color: "var(--primary-maroon)" }}>
+                    {activeView === 'programs' ? 'لوحة التحكم - إدارة البرامج' : `إدارة مجالس: ${selectedProgram?.title}`}
                 </h1>
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                     {activeView === 'majalis' && (
                         <button onClick={backToPrograms} className="secondary-btn" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                             <ArrowRight size={18} /> العودة للبرامج
@@ -196,6 +301,9 @@ export default function AdminDashboard() {
                     <Link href="/programs" className="premium-btn" style={{ padding: "8px 16px", display: "flex", alignItems: "center", gap: "5px", background: "rgba(110, 19, 19, 0.1)", color: "var(--primary-maroon)" }}>
                         <Layout size={18} /> العرض العام
                     </Link>
+                    <button onClick={handleLogout} className="secondary-btn" style={{ padding: "8px 16px", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <LogOut size={16} /> خروج
+                    </button>
                 </div>
             </nav>
 
