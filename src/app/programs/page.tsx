@@ -1,63 +1,92 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, Sprout, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import "./programs.css";
 
-export const revalidate = 0; // Disable caching for real-time updates
+export const revalidate = 0;
 
 export default async function ProgramsPage() {
-    const { data: programs, error } = await supabase
-        .from('programs')
-        .select('*')
-        .order('created_at', { ascending: false });
+  const { data: programs, error } = await supabase
+    .from("programs")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-    if (error) {
-        console.error("Error fetching programs:", error);
-    }
+  if (error) {
+    console.error("Error fetching programs:", error);
+  }
 
-    return (
-        <main className="container" style={{ padding: "40px 0" }}>
-            <header style={{ marginBottom: "40px", textAlign: "center" }}>
-                <Link href="/" style={{ color: "var(--primary-maroon)", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px", marginBottom: "10px", fontWeight: "bold" }}>
-                    <span>العودة للرئيسية</span>
-                    <ChevronRight size={20} />
+  return (
+    <div className="rouba-programs" dir="rtl" lang="ar">
+      <div className="rp-wrap">
+        <nav className="rp-nav" aria-label="التنقل">
+          <Link href="/" className="rp-brand">
+            <img src="/logo.png" alt="شعار رُبى النفوس" />
+            <span>رُبى النفوس</span>
+          </Link>
+          <Link href="/" className="rp-back">
+            <ArrowRight size={17} />
+            <span>العودة للرئيسية</span>
+          </Link>
+        </nav>
+
+        <header className="rp-header">
+          <span className="rp-kicker">فرع البنات · نادي كوانتا العلمي</span>
+          <h1 className="rp-title">برامجنا وأنشطتنا</h1>
+          <p className="rp-sub">
+            اكتشفي البرامج والمجالس التربوية المصمّمة لبناء الفتاة الجامعية إيمانيًّا وفكريًّا وعلميًّا.
+          </p>
+          <div className="rp-rule" />
+        </header>
+
+        <section className="rp-grid">
+          {programs && programs.length > 0 ? (
+            programs.map((program) => (
+              <article
+                key={program.id}
+                className="rp-card"
+                style={{ borderBottom: `4px solid ${program.theme_color || "#5B1115"}` }}
+              >
+                <div className="rp-media">
+                  {program.image_url ? (
+                    <img src={program.image_url} alt={program.title} />
+                  ) : (
+                    <Sprout size={44} color="#5B1115" strokeWidth={1.5} />
+                  )}
+                </div>
+                <div className="rp-body">
+                  <h2 className="rp-card-title">{program.title}</h2>
+                  <p className="rp-card-desc">{program.description}</p>
+                  <Link href={`/programs/${program.id}`} className="rp-btn">
+                    <span>عرض المجالس التفصيلية</span>
+                    <ArrowLeft size={16} />
+                  </Link>
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="rp-empty">
+              <h2>لا توجد برامج مضافة حاليًّا</h2>
+              <p>
+                عند ربط قاعدة بيانات Supabase وإضافة البرامج من لوحة التحكم، ستظهر هنا تلقائيًّا.
+                يمكنكِ الآن تصفّح أرشيف فعالياتنا ولقاءاتنا في الصفحة الرئيسية.
+              </p>
+              <div className="rp-actions">
+                <Link href="/#acts" className="rp-btn">
+                  <span>تصفّحي الأرشيف الكامل</span>
+                  <ArrowLeft size={16} />
                 </Link>
-                <h1 style={{ fontSize: "2.5rem", color: "var(--primary-maroon)" }}>برامجنا وأنشطتنا</h1>
-                <p style={{ color: "var(--text-dark)", opacity: 0.8 }}>اكتشفي برامجنا التربوية المصممة لترقية الروح والعقل 🕌</p>
-            </header>
+                <Link href="/admin" className="rp-btn-outline">
+                  لوحة التحكم
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
 
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "25px" }}>
-                {programs && programs.length > 0 ? (
-                    programs.map((program) => (
-                        <div key={program.id} className="glass-card" style={{ display: "flex", flexDirection: "column", gap: "15px", borderBottom: `4px solid ${program.theme_color || 'var(--primary-maroon)'}`, background: "#fff" }}>
-                            <div style={{ width: "100%", height: "200px", backgroundColor: "#fcf3e6", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                                {program.image_url ? (
-                                    <img src={program.image_url} alt={program.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                ) : (
-                                    <span style={{ fontSize: "3rem" }}>🌱</span>
-                                )}
-                            </div>
-                            <h2 style={{ fontSize: "1.5rem", color: "var(--primary-maroon)" }}>{program.title}</h2>
-                            <p style={{ opacity: 0.9, color: "var(--text-dark)" }}>{program.description}</p>
-                            <Link
-                                href={`/programs/${program.id}`}
-                                className="premium-btn"
-                                style={{
-                                    marginTop: "auto",
-                                    textAlign: "center",
-                                    borderRadius: "5px",
-                                    fontWeight: "bold"
-                                }}
-                            >
-                                عرض المجالس التفصيلية
-                            </Link>
-                        </div>
-                    ))
-                ) : (
-                    <div style={{ textAlign: "center", gridColumn: "1 / -1", padding: "40px", opacity: 0.6 }}>
-                        لا يوجد برامج حالياً. تفضلي بزيارة لوحة الأدمن لإضافة برامج 🕌
-                    </div>
-                )}
-            </section>
-        </main>
-    );
+        <footer className="rp-footer">
+          رُبى النفوس، فرع البنات في نادي كوانتا العلمي · جامعة الجزائر 1
+        </footer>
+      </div>
+    </div>
+  );
 }

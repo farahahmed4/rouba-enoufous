@@ -2,22 +2,44 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Edit2, Trash2, Home, Layout, X, Save, Calendar, User, ArrowRight, ExternalLink } from "lucide-react";
+import { Plus, Edit2, Trash2, Home, Layout, X, ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
+interface ProgramRecord {
+    id?: string;
+    created_at?: string;
+    title: string;
+    description: string;
+    theme_color: string;
+    image_url: string;
+}
+
+interface MajlisRecord {
+    id?: string;
+    created_at?: string;
+    program_id?: string;
+    title: string;
+    description: string;
+    professor: string;
+    professor_info: string;
+    session_date: string;
+    registration_url: string;
+    image_url: string;
+}
+
 export default function AdminDashboard() {
-    const [programs, setPrograms] = useState<any[]>([]);
-    const [majalis, setMajalis] = useState<any[]>([]);
+    const [programs, setPrograms] = useState<ProgramRecord[]>([]);
+    const [majalis, setMajalis] = useState<MajlisRecord[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeView, setActiveView] = useState<'programs' | 'majalis'>('programs');
-    const [selectedProgram, setSelectedProgram] = useState<any>(null);
+    const [selectedProgram, setSelectedProgram] = useState<ProgramRecord | null>(null);
 
     const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
     const [isMajlisModalOpen, setIsMajlisModalOpen] = useState(false);
     const [uploading, setUploading] = useState(false);
 
-    const [currentProgram, setCurrentProgram] = useState<any>({ title: '', description: '', theme_color: '#6e1313', image_url: '' });
-    const [currentMajlis, setCurrentMajlis] = useState<any>({ title: '', description: '', professor: '', professor_info: '', session_date: '', registration_url: '', image_url: '' });
+    const [currentProgram, setCurrentProgram] = useState<ProgramRecord>({ title: '', description: '', theme_color: '#6e1313', image_url: '' });
+    const [currentMajlis, setCurrentMajlis] = useState<MajlisRecord>({ title: '', description: '', professor: '', professor_info: '', session_date: '', registration_url: '', image_url: '' });
 
     useEffect(() => {
         fetchPrograms();
@@ -30,7 +52,7 @@ export default function AdminDashboard() {
             const fileName = `${Math.random()}.${fileExt}`;
             const filePath = `${fileName}`;
 
-            let { error: uploadError } = await supabase.storage
+            const { error: uploadError } = await supabase.storage
                 .from('images')
                 .upload(filePath, file);
 
@@ -40,8 +62,8 @@ export default function AdminDashboard() {
 
             const { data } = supabase.storage.from('images').getPublicUrl(filePath);
             return data.publicUrl;
-        } catch (error: any) {
-            alert('Error uploading image: ' + error.message);
+        } catch (error: unknown) {
+            alert('Error uploading image: ' + (error instanceof Error ? error.message : String(error)));
             return null;
         } finally {
             setUploading(false);
@@ -50,7 +72,7 @@ export default function AdminDashboard() {
 
     async function fetchPrograms() {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data } = await supabase
             .from('programs')
             .select('*')
             .order('created_at', { ascending: false });
@@ -61,7 +83,7 @@ export default function AdminDashboard() {
 
     async function fetchMajalis(programId: string) {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data } = await supabase
             .from('majalis')
             .select('*')
             .eq('program_id', programId)
@@ -76,8 +98,12 @@ export default function AdminDashboard() {
         if (!currentProgram.title) return alert("يرجى إدخال عنوان البرنامج");
         if (uploading) return alert("يرجى الانتظار حتى ينتهي رفع الصورة");
 
-        // التنظيف من الحقول التي لا تقبلها القاعدة عند الإضافة
-        const { id, created_at, ...cleanData } = currentProgram;
+        const cleanData = {
+            title: currentProgram.title,
+            description: currentProgram.description,
+            theme_color: currentProgram.theme_color,
+            image_url: currentProgram.image_url,
+        };
 
         const { error } = currentProgram.id
             ? await supabase.from('programs').update(cleanData).eq('id', currentProgram.id)
@@ -104,8 +130,17 @@ export default function AdminDashboard() {
     async function handleSaveMajlis() {
         if (!currentMajlis.title) return alert("يرجى إدخال عنوان المجلس");
         if (uploading) return alert("يرجى الانتظار حتى ينتهي رفع الصورة");
+        if (!selectedProgram?.id) return;
 
-        const { id, created_at, ...cleanData } = currentMajlis;
+        const cleanData = {
+            title: currentMajlis.title,
+            description: currentMajlis.description,
+            professor: currentMajlis.professor,
+            professor_info: currentMajlis.professor_info,
+            session_date: currentMajlis.session_date,
+            registration_url: currentMajlis.registration_url,
+            image_url: currentMajlis.image_url,
+        };
         const majlisData = { ...cleanData, program_id: selectedProgram.id };
 
         const { error } = currentMajlis.id
@@ -123,13 +158,15 @@ export default function AdminDashboard() {
     }
 
     async function handleDeleteMajlis(id: string) {
+        if (!selectedProgram?.id) return;
         if (confirm("هل أنت متأكد من حذف هذا المجلس؟")) {
             const { error } = await supabase.from('majalis').delete().eq('id', id);
             if (!error) fetchMajalis(selectedProgram.id);
         }
     }
 
-    const navigateToMajalis = (program: any) => {
+    const navigateToMajalis = (program: ProgramRecord) => {
+        if (!program.id) return;
         setSelectedProgram(program);
         setActiveView('majalis');
         fetchMajalis(program.id);
@@ -196,7 +233,7 @@ export default function AdminDashboard() {
                                                 <button onClick={() => { setCurrentProgram(program); setIsProgramModalOpen(true); }} style={{ color: "var(--primary-maroon)", cursor: "pointer", background: "none", border: "none" }}>
                                                     <Edit2 size={20} />
                                                 </button>
-                                                <button onClick={() => handleDeleteProgram(program.id)} style={{ color: "#ff4d4d", cursor: "pointer", background: "none", border: "none" }}>
+                                                <button onClick={() => program.id && handleDeleteProgram(program.id)} style={{ color: "#ff4d4d", cursor: "pointer", background: "none", border: "none" }}>
                                                     <Trash2 size={20} />
                                                 </button>
                                             </td>
@@ -240,7 +277,7 @@ export default function AdminDashboard() {
                                                 <button onClick={() => { setCurrentMajlis(majlis); setIsMajlisModalOpen(true); }} style={{ color: "var(--accent-gold)", cursor: "pointer", background: "none", border: "none" }}>
                                                     <Edit2 size={20} />
                                                 </button>
-                                                <button onClick={() => handleDeleteMajlis(majlis.id)} style={{ color: "#ff4d4d", cursor: "pointer", background: "none", border: "none" }}>
+                                                <button onClick={() => majlis.id && handleDeleteMajlis(majlis.id)} style={{ color: "#ff4d4d", cursor: "pointer", background: "none", border: "none" }}>
                                                     <Trash2 size={20} />
                                                 </button>
                                             </td>
